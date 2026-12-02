@@ -8,7 +8,7 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,6 +23,8 @@ jobs:
         run: |
           echo "::add-mask::${{ secrets.SAUCE_ACCESS_KEY }}"
           echo "::add-mask::${{ secrets.SAUCE_USERNAME }}"
+          echo "::add-mask::${{ secrets.DRIVER_EMAIL }}"
+          echo "::add-mask::${{ secrets.DRIVER_PASSWORD }}"
 
       - name: Install dependencies
         run: npm ci
@@ -31,9 +33,15 @@ jobs:
         env:
           SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
           SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+          DRIVER_EMAIL: ${{ secrets.DRIVER_EMAIL }}
+          DRIVER_PASSWORD: ${{ secrets.DRIVER_PASSWORD }}
         run: |
           if [ -z "$SAUCE_USERNAME" ] || [ -z "$SAUCE_ACCESS_KEY" ]; then
             echo "Add SAUCE_USERNAME and SAUCE_ACCESS_KEY in GitHub repository secrets."
+            exit 1
+          fi
+          if [ -z "$DRIVER_EMAIL" ] || [ -z "$DRIVER_PASSWORD" ]; then
+            echo "Add DRIVER_EMAIL and DRIVER_PASSWORD in GitHub repository secrets."
             exit 1
           fi
 
@@ -68,6 +76,8 @@ jobs:
           SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
           SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
           SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
+          DRIVER_EMAIL: ${{ secrets.DRIVER_EMAIL }}
+          DRIVER_PASSWORD: ${{ secrets.DRIVER_PASSWORD }}
         run: |
           region="${SAUCE_DATA_CENTER:-eu-central-1}"
           jq --arg build "noahcares-smoke-${{ github.run_id }}" '.["sauce:options"].build = $build' \
@@ -91,18 +101,35 @@ jobs:
           }
           run_smoke results/smoke-onboarding .maestro/flows/onboarding
           run_smoke results/smoke-authentication .maestro/flows/authentication
+          npx maestro-runner \
+            --driver appium \
+            --appium-url "$hub" \
+            --caps "$RUNNER_TEMP/sauce-caps.json" \
+            test \
+            --parallel 1 \
+            --flatten \
+            --output results/smoke-driver \
+            -e DRIVER_EMAIL \
+            -e DRIVER_PASSWORD \
+            .maestro/flows/authentication/driver-login.yaml
 
       - name: Redact Sauce credentials from reports
         if: always()
         env:
           SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
           SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+          DRIVER_EMAIL: ${{ secrets.DRIVER_EMAIL }}
+          DRIVER_PASSWORD: ${{ secrets.DRIVER_PASSWORD }}
         run: |
           python - <<'PY'
           import os
           from pathlib import Path
-          user = os.environ.get("SAUCE_USERNAME", "")
-          key = os.environ.get("SAUCE_ACCESS_KEY", "")
+          replacements = {
+              "SAUCE_ACCESS_KEY": "[REDACTED_SAUCE_ACCESS_KEY]",
+              "SAUCE_USERNAME": "[REDACTED_SAUCE_USERNAME]",
+              "DRIVER_PASSWORD": "[REDACTED_DRIVER_PASSWORD]",
+              "DRIVER_EMAIL": "[REDACTED_DRIVER_EMAIL]",
+          }
           root = Path("results")
           if not root.exists():
               raise SystemExit(0)
@@ -114,10 +141,10 @@ jobs:
               except UnicodeDecodeError:
                   continue
               updated = text
-              if key:
-                  updated = updated.replace(key, "[REDACTED_SAUCE_ACCESS_KEY]")
-              if user:
-                  updated = updated.replace(user, "[REDACTED_SAUCE_USERNAME]")
+              for name, label in replacements.items():
+                  value = os.environ.get(name, "")
+                  if value:
+                      updated = updated.replace(value, label)
               if updated != text:
                   path.write_text(updated, encoding="utf-8")
           PY
