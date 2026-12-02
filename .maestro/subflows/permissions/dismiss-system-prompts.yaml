@@ -1,0 +1,15 @@
+appId: com.noahcares
+---
+- repeat:
+    times: 2
+    commands:
+      - runFlow:
+          when:
+            visible: "While using the app"
+          commands:
+            - tapOn: "While using the app"
+      - runFlow:
+          when:
+            visible: "Allow Noah Cares to send you notifications?"
+          commands:
+            - tapOn: "Allow"

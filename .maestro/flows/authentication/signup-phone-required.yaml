@@ -1,0 +1,13 @@
+appId: com.noahcares
+name: Sign up requires a phone number
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/authentication/open-signup.yaml
+- tapOn: "Enter phone number"
+- inputText: "12"
+- eraseText
+- hideKeyboard
+- assertVisible: "Please enter your phone number"
+- takeScreenshot: signup-phone-required

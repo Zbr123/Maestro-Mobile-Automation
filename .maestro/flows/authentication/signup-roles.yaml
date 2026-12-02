@@ -1,0 +1,36 @@
+appId: com.noahcares
+name: Sign up as rider and driver
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/common/launch-logged-out.yaml
+- tapOn: "Sign up"
+- extendedWaitUntil:
+    visible: "Sign Up as Rider"
+    timeout: 10000
+- assertVisible: "Rider"
+- assertVisible: "Driver"
+- assertVisible: "First Name"
+- assertVisible: "Enter first name"
+- assertVisible: "Last Name"
+- assertVisible: "Enter last name"
+- assertVisible: "Email Address"
+- assertVisible: "Phone Number"
+- assertVisible: "+1"
+- assertVisible: "Enter phone number"
+- assertVisible: "Confirm Password"
+- assertVisible: "I have read the Terms and Conditions and  Privacy Policy"
+- assertVisible:
+    text: "Sign Up as Rider"
+    enabled: false
+- tapOn: "Driver"
+- assertVisible:
+    text: "Sign Up as Driver"
+    enabled: false
+- tapOn: "Rider"
+- assertVisible: "Sign Up as Rider"
+- pressKey: back
+- assertVisible: "Forgot Password?"
+- assertVisible: "Enter email address"
+- takeScreenshot: signup-roles

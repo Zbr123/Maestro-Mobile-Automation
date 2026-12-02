@@ -1,0 +1,39 @@
+appId: com.noahcares
+name: Onboarding carousel
+tags:
+  - smoke
+  - regression
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    permissions:
+      android.permission.POST_NOTIFICATIONS: allow
+      android.permission.ACCESS_COARSE_LOCATION: allow
+      android.permission.ACCESS_FINE_LOCATION: allow
+      android.permission.ACCESS_BACKGROUND_LOCATION: allow
+- extendedWaitUntil:
+    visible: "Welcome to Noah Cares"
+    timeout: 30000
+- assertVisible: "SKIP"
+- assertVisible: "Safe, reliable, and convenient transportation.*"
+- assertNotVisible: "PROCEED"
+- swipe:
+    direction: LEFT
+    duration: 400
+- assertVisible: "Track trips and manage schedules"
+- assertVisible: ".*loved one riding, the journey is stress-free.*"
+- swipe:
+    direction: LEFT
+    duration: 400
+- assertVisible: "Safety and peace of mind come first."
+- assertVisible: ".*trained drivers, transparent tracking.*"
+- assertVisible: "PROCEED"
+- tapOn: "PROCEED"
+- runFlow: ../../subflows/permissions/dismiss-system-prompts.yaml
+- extendedWaitUntil:
+    visible: "Enter email address"
+    timeout: 20000
+- assertVisible: "Login"
+- assertNotVisible: "Welcome to Noah Cares"
+- takeScreenshot: onboarding-to-login

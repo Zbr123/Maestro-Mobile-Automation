@@ -1,0 +1,16 @@
+{
+  "platformName": "Android",
+  "appium:automationName": "UiAutomator2",
+  "appium:deviceName": "Google Pixel 9 Emulator",
+  "appium:platformVersion": "16.0",
+  "appium:app": "storage:filename=noahcares.apk",
+  "appium:appPackage": "com.noahcares",
+  "appium:appActivity": "com.noahcares.MainActivity",
+  "appium:appWaitActivity": "*",
+  "appium:autoGrantPermissions": true,
+  "sauce:options": {
+    "build": "noahcares-smoke",
+    "name": "Noah Cares smoke",
+    "appiumVersion": "2.11.0"
+  }
+}

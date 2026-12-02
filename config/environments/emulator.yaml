@@ -1,0 +1,4 @@
+appId: com.noahcares
+activity: com.noahcares.MainActivity
+expectedResolution: 1080x2400
+apiHost: staging.noahcares.com

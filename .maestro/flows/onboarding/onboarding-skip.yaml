@@ -1,0 +1,25 @@
+appId: com.noahcares
+name: Skip onboarding
+tags:
+  - regression
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    permissions:
+      android.permission.POST_NOTIFICATIONS: allow
+      android.permission.ACCESS_COARSE_LOCATION: allow
+      android.permission.ACCESS_FINE_LOCATION: allow
+      android.permission.ACCESS_BACKGROUND_LOCATION: allow
+- extendedWaitUntil:
+    visible: "Welcome to Noah Cares"
+    timeout: 30000
+- assertVisible: "SKIP"
+- tapOn: "SKIP"
+- runFlow: ../../subflows/permissions/dismiss-system-prompts.yaml
+- extendedWaitUntil:
+    visible: "Enter email address"
+    timeout: 20000
+- assertNotVisible: "Welcome to Noah Cares"
+- assertVisible: "Forgot Password?"
+- takeScreenshot: onboarding-skipped

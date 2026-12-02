@@ -1,0 +1,26 @@
+appId: com.noahcares
+name: Unknown account stays on the login screen
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/common/launch-logged-out.yaml
+- tapOn: "Enter email address"
+- inputText: ${UNKNOWN_EMAIL}
+- tapOn: "Enter password"
+- inputText: ${UNKNOWN_PASSWORD}
+- hideKeyboard
+- runFlow: ../../subflows/authentication/accept-terms.yaml
+- tapOn:
+    text: "Login"
+    below: "Forgot Password?"
+- extendedWaitUntil:
+    visible:
+      text: "Login"
+      enabled: true
+      below: "Forgot Password?"
+    timeout: 30000
+- assertVisible: "Enter email address"
+- assertVisible: "Forgot Password?"
+- assertNotVisible: "My today.*earning"
+- takeScreenshot: unknown-account

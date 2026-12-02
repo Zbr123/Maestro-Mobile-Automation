@@ -1,0 +1,6 @@
+appId: com.noahcares
+---
+# Unchecked terms control is an icon font (U+F1E4) and changes glyph once checked.
+# With the keyboard closed and no inline error, the box sits at 10%,53% on 1080x2400.
+- tapOn:
+    point: "10%,53%"

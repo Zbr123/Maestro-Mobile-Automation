@@ -1,0 +1,13 @@
+appId: com.noahcares
+name: Sign up requires an email
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/authentication/open-signup.yaml
+- tapOn: "Enter email address"
+- inputText: "x"
+- eraseText
+- tapOn: "First Name"
+- assertVisible: "Email is required"
+- takeScreenshot: signup-email-required

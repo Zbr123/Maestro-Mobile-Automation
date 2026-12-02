@@ -1,0 +1,19 @@
+appId: com.noahcares
+name: Sign up can switch to the driver role
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/authentication/open-signup.yaml
+- tapOn: "Driver"
+- assertVisible: "First Name"
+- assertVisible: "Enter email address"
+- assertVisible: "Phone Number"
+- assertVisible:
+    text: "Sign Up as Driver"
+    enabled: false
+- tapOn: "Rider"
+- assertVisible:
+    text: "Sign Up as Rider"
+    enabled: false
+- takeScreenshot: signup-driver-role

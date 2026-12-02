@@ -1,0 +1,10 @@
+# Non-secret values passed to Maestro as environment variables.
+# Driver credentials stay in DRIVER_EMAIL and DRIVER_PASSWORD and are never written here.
+env:
+  SAMPLE_EMAIL: qa.driver@example.com
+  SAMPLE_PASSWORD: Visibility123
+  INVALID_EMAIL: not-an-email
+  UNKNOWN_EMAIL: bad.user@example.com
+  UNKNOWN_PASSWORD: WrongPass123
+isolation: Each flow launches the app with clearState so order does not matter.
+termsCheckbox: 10%,53% on a 1080x2400 screen after the keyboard is closed.

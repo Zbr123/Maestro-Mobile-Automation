@@ -1,0 +1,14 @@
+appId: com.noahcares
+name: Back from login asks before exiting
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/common/launch-logged-out.yaml
+- pressKey: back
+- assertVisible: "Exit App"
+- assertVisible: "Do you want to exit?"
+- tapOn: "CANCEL"
+- assertVisible: "Enter email address"
+- assertNotVisible: "Do you want to exit?"
+- takeScreenshot: exit-cancelled

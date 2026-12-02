@@ -1,0 +1,12 @@
+appId: com.noahcares
+name: Sign up rejects an invalid last name
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/authentication/open-signup.yaml
+- tapOn: "Enter last name"
+- inputText: "1"
+- tapOn: "First Name"
+- assertVisible: "Enter a valid last name"
+- takeScreenshot: signup-last-name

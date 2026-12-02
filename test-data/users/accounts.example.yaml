@@ -1,0 +1,12 @@
+# Names only. Put the real values in .env. Do not commit that file.
+client:
+  emailVar: CLIENT_EMAIL
+  passwordVar: CLIENT_PASSWORD
+driver:
+  emailVar: DRIVER_EMAIL
+  passwordVar: DRIVER_PASSWORD
+  homeMarker: "My today's earning"
+loggedOutSamples:
+  email: qa.driver@example.com
+  invalidEmail: not-an-email
+  unknownEmail: bad.user@example.com

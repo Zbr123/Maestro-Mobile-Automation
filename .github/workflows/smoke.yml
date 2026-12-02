@@ -1,0 +1,119 @@
+name: Smoke
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Mask Sauce credentials
+        run: |
+          echo "::add-mask::${{ secrets.SAUCE_ACCESS_KEY }}"
+          echo "::add-mask::${{ secrets.SAUCE_USERNAME }}"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Require Sauce credentials
+        env:
+          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+        run: |
+          if [ -z "$SAUCE_USERNAME" ] || [ -z "$SAUCE_ACCESS_KEY" ]; then
+            echo "Add SAUCE_USERNAME and SAUCE_ACCESS_KEY in GitHub repository secrets."
+            exit 1
+          fi
+
+      - name: Upload the app when the APK is in the checkout
+        env:
+          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+          SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
+        run: |
+          region="${SAUCE_DATA_CENTER:-us-west-1}"
+          if [ -f apps/noahcares.apk ]; then
+            curl -f -u "$SAUCE_USERNAME:$SAUCE_ACCESS_KEY" \
+              --request POST "https://api.${region}.saucelabs.com/v1/storage/upload" \
+              --form "payload=@apps/noahcares.apk" \
+              --form "name=noahcares.apk"
+          else
+            echo "apps/noahcares.apk is not in git. This job uses the noahcares.apk already in Sauce Labs App Storage ($region)."
+          fi
+
+      - name: Run smoke flows
+        env:
+          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+          SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
+        run: |
+          region="${SAUCE_DATA_CENTER:-us-west-1}"
+          jq --arg build "noahcares-smoke-${{ github.run_id }}" '.["sauce:options"].build = $build' \
+            config/sauce/android-emulator.json > "$RUNNER_TEMP/sauce-caps.json"
+          hub="https://${SAUCE_USERNAME}:${SAUCE_ACCESS_KEY}@ondemand.${region}.saucelabs.com/wd/hub"
+          run_smoke() {
+            npx maestro-runner \
+              --driver appium \
+              --appium-url "$hub" \
+              --caps "$RUNNER_TEMP/sauce-caps.json" \
+              test \
+              --include-tags smoke \
+              --exclude-tags needs-account \
+              --exclude-tags needs-network \
+              --parallel 1 \
+              --flatten \
+              --output "$1" \
+              -e SAMPLE_EMAIL=qa.driver@example.com \
+              -e SAMPLE_PASSWORD=Visibility123 \
+              "$2"
+          }
+          run_smoke results/smoke-onboarding .maestro/flows/onboarding
+          run_smoke results/smoke-authentication .maestro/flows/authentication
+
+      - name: Redact Sauce credentials from reports
+        if: always()
+        env:
+          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          user = os.environ.get("SAUCE_USERNAME", "")
+          key = os.environ.get("SAUCE_ACCESS_KEY", "")
+          root = Path("results")
+          if not root.exists():
+              raise SystemExit(0)
+          for path in root.rglob("*"):
+              if not path.is_file():
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              updated = text
+              if key:
+                  updated = updated.replace(key, "[REDACTED_SAUCE_ACCESS_KEY]")
+              if user:
+                  updated = updated.replace(user, "[REDACTED_SAUCE_USERNAME]")
+              if updated != text:
+                  path.write_text(updated, encoding="utf-8")
+          PY
+
+      - name: Upload smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: results
+          if-no-files-found: ignore

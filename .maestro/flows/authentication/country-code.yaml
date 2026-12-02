@@ -1,0 +1,16 @@
+appId: com.noahcares
+name: Sign up country code can be changed
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/authentication/open-signup.yaml
+- tapOn: "+1"
+- assertVisible: "Enter country name"
+- tapOn: "Enter country name"
+- inputText: "Pakistan"
+- hideKeyboard
+- tapOn: "Pakistan (+92)"
+- assertVisible: "+92"
+- assertVisible: "Enter phone number"
+- takeScreenshot: country-code-pakistan

@@ -1,0 +1,15 @@
+appId: com.noahcares
+name: Email alone does not enable Login
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/common/launch-logged-out.yaml
+- tapOn: "Enter email address"
+- inputText: ${SAMPLE_EMAIL}
+- hideKeyboard
+- assertVisible:
+    text: "Login"
+    enabled: false
+    below: "Forgot Password?"
+- takeScreenshot: login-email-only

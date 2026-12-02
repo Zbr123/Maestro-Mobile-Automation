@@ -1,0 +1,14 @@
+appId: com.noahcares
+name: A valid email does not show the email error
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/common/launch-logged-out.yaml
+- tapOn: "Enter email address"
+- inputText: ${SAMPLE_EMAIL}
+- tapOn: "Password"
+- assertNotVisible: "Please enter correct email address"
+- assertNotVisible: "Email is required"
+- assertVisible: "Enter password"
+- takeScreenshot: login-valid-email

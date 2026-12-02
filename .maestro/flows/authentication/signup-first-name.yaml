@@ -1,0 +1,14 @@
+appId: com.noahcares
+name: Sign up rejects an invalid first name
+tags:
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/authentication/open-signup.yaml
+- tapOn: "Enter first name"
+- inputText: "1"
+- tapOn: "Last Name"
+- hideKeyboard
+- assertVisible: "Enter a valid first name"
+- assertNotVisible: "Sign Up as Driver"
+- takeScreenshot: signup-first-name

@@ -1,0 +1,23 @@
+appId: com.noahcares
+name: Login screen
+tags:
+  - smoke
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/common/launch-logged-out.yaml
+- assertVisible: "Login"
+- assertVisible: "Email Address"
+- assertVisible: "Enter email address"
+- assertVisible: "Password"
+- assertVisible: "Enter password"
+- assertVisible: "Forgot Password?"
+- assertVisible: "I have read the Terms and Conditions and  Privacy Policy"
+- assertVisible: "or login with"
+- assertVisible: "Sign up"
+- assertVisible:
+    text: "Login"
+    enabled: false
+    below: "Forgot Password?"
+- assertNotVisible: "My today.*earning"
+- takeScreenshot: login-screen

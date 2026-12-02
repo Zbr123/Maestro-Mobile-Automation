@@ -1,0 +1,26 @@
+defaultExcludeTags:
+  - needs-account
+  - needs-network
+suites:
+  smoke:
+    includeTags:
+      - smoke
+  regression:
+    includeTags:
+      - regression
+  onboarding:
+    includeTags:
+      - onboarding
+  authentication:
+    includeTags:
+      - authentication
+    excludeTags:
+      - needs-account
+      - needs-network
+  driver:
+    includeTags:
+      - needs-account
+    requiresEnv:
+      - DRIVER_EMAIL
+      - DRIVER_PASSWORD
+    requiresNetwork: true

@@ -1,0 +1,6 @@
+# Default suite. Account and network flows are opt-in.
+flows:
+  - flows/**
+excludeTags:
+  - needs-account
+  - needs-network

@@ -1,0 +1,7 @@
+appId: com.noahcares
+---
+- runFlow: ../common/launch-logged-out.yaml
+- tapOn: "Sign up"
+- extendedWaitUntil:
+    visible: "Sign Up as Rider"
+    timeout: 10000

@@ -1,0 +1,21 @@
+appId: com.noahcares
+name: Driver login
+tags:
+  - authentication
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/common/launch-logged-out.yaml
+- tapOn: "Enter email address"
+- inputText: ${DRIVER_EMAIL}
+- tapOn: "Enter password"
+- inputText: ${DRIVER_PASSWORD}
+- hideKeyboard
+- runFlow: ../../subflows/authentication/accept-terms.yaml
+- tapOn:
+    text: "Login"
+    below: "Forgot Password?"
+- extendedWaitUntil:
+    visible: "My today.*earning"
+    timeout: 45000
+- takeScreenshot: driver-dashboard

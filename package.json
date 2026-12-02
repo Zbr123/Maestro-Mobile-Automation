@@ -1,0 +1,19 @@
+{
+  "name": "noahcares-mobile-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Maestro automation for the Noah Cares Android app",
+  "scripts": {
+    "doctor": "node scripts/setup/check-environment.js",
+    "test": "node scripts/execution/run-suite.js regression",
+    "test:smoke": "node scripts/execution/run-suite.js smoke",
+    "test:regression": "node scripts/execution/run-suite.js regression",
+    "test:onboarding": "node scripts/execution/run-suite.js onboarding",
+    "test:authentication": "node scripts/execution/run-suite.js authentication",
+    "test:driver": "node scripts/execution/run-suite.js driver",
+    "test:flow": "node scripts/execution/run-suite.js --flow"
+  },
+  "devDependencies": {
+    "maestro-runner": "^1.1.31"
+  }
+}

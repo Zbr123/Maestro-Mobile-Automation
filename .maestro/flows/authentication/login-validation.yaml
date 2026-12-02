@@ -1,0 +1,27 @@
+appId: com.noahcares
+name: Login stays disabled until the form is complete
+tags:
+  - smoke
+  - regression
+  - authentication
+---
+- runFlow: ../../subflows/common/launch-logged-out.yaml
+- assertVisible:
+    text: "Login"
+    enabled: false
+    below: "Forgot Password?"
+- tapOn: "Enter email address"
+- inputText: ${SAMPLE_EMAIL}
+- tapOn: "Enter password"
+- inputText: ${SAMPLE_PASSWORD}
+- hideKeyboard
+- assertVisible:
+    text: "Login"
+    enabled: false
+    below: "Forgot Password?"
+- runFlow: ../../subflows/authentication/accept-terms.yaml
+- assertVisible:
+    text: "Login"
+    enabled: true
+    below: "Forgot Password?"
+- takeScreenshot: login-ready-to-submit
