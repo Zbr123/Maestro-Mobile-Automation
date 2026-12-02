@@ -22,12 +22,12 @@ HTML, JUnit, logs, and screenshots are written to `reports/runs/<timestamp>-<sui
 
 `.github/workflows/smoke.yml` runs the three smoke flows on a Sauce Labs Android emulator. The full logged-out suite stays on `npm run test` locally.
 
-Before the first cloud run, upload the `com.noahcares` APK once. The file is about 122 MB, so it is not stored in git.
+Put one `com.noahcares` APK in the `apk` folder. Git LFS stores it, because the build is larger than GitHub's 100 MB file limit. The smoke workflow downloads that file and uploads it to Sauce Labs on every run.
 
 ```powershell
-$env:SAUCE_USERNAME = "your-sauce-username"
-$env:SAUCE_ACCESS_KEY = "your-sauce-access-key"
-.\scripts\setup\upload-sauce-app.ps1 -ApkPath "C:\path\to\noahcares.apk"
+git add apk\noahcares.apk
+git commit -m "Add the Noah Cares APK."
+git push
 ```
 
 Then add `SAUCE_USERNAME` and `SAUCE_ACCESS_KEY` as repository secrets. The workflow uses the `us-west-1` data center unless the `SAUCE_DATA_CENTER` repository variable is set to `eu-central-1` or `us-east-4`.

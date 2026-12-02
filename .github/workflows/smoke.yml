@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - uses: actions/setup-node@v4
         with:
@@ -42,14 +44,20 @@ jobs:
           SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
         run: |
           region="${SAUCE_DATA_CENTER:-us-west-1}"
-          if [ -f apps/noahcares.apk ]; then
-            curl -f -u "$SAUCE_USERNAME:$SAUCE_ACCESS_KEY" \
-              --request POST "https://api.${region}.saucelabs.com/v1/storage/upload" \
-              --form "payload=@apps/noahcares.apk" \
-              --form "name=noahcares.apk"
-          else
-            echo "apps/noahcares.apk is not in git. This job uses the noahcares.apk already in Sauce Labs App Storage ($region)."
+          shopt -s nullglob
+          files=(apk/*.apk)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "Put one com.noahcares APK in the apk folder."
+            exit 1
           fi
+          if head -n 1 "${files[0]}" | grep -q "git-lfs.github.com"; then
+            echo "The checkout has a Git LFS pointer instead of the APK."
+            exit 1
+          fi
+          curl -f -u "$SAUCE_USERNAME:$SAUCE_ACCESS_KEY" \
+            --request POST "https://api.${region}.saucelabs.com/v1/storage/upload" \
+            --form "payload=@${files[0]}" \
+            --form "name=noahcares.apk"
 
       - name: Run smoke flows
         env:

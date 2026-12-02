@@ -10,6 +10,7 @@
     ├── common/
     ├── authentication/
     └── permissions/
+apk/                         # com.noahcares APK, stored with Git LFS
 .github/workflows/smoke.yml
 config/
 ├── environments/emulator.yaml
