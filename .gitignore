@@ -1,4 +1,5 @@
 .env
+apk/*.apk
 results/
 artifacts/
 reports/runs/

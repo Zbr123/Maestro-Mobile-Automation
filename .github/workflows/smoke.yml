@@ -43,11 +43,15 @@ jobs:
           SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
           SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
         run: |
-          region="${SAUCE_DATA_CENTER:-us-west-1}"
+          region="${SAUCE_DATA_CENTER:-eu-central-1}"
           shopt -s nullglob
           files=(apk/*.apk)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No APK in the checkout. Using noahcares.apk already stored in Sauce Labs ($region)."
+            exit 0
+          fi
           if [ "${#files[@]}" -ne 1 ]; then
-            echo "Put one com.noahcares APK in the apk folder."
+            echo "The apk folder has more than one APK."
             exit 1
           fi
           if head -n 1 "${files[0]}" | grep -q "git-lfs.github.com"; then
@@ -65,7 +69,7 @@ jobs:
           SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
           SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
         run: |
-          region="${SAUCE_DATA_CENTER:-us-west-1}"
+          region="${SAUCE_DATA_CENTER:-eu-central-1}"
           jq --arg build "noahcares-smoke-${{ github.run_id }}" '.["sauce:options"].build = $build' \
             config/sauce/android-emulator.json > "$RUNNER_TEMP/sauce-caps.json"
           hub="https://${SAUCE_USERNAME}:${SAUCE_ACCESS_KEY}@ondemand.${region}.saucelabs.com/wd/hub"
