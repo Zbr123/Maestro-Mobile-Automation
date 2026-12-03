@@ -42,12 +42,19 @@ Reports are written to `reports/runs/`.
 1. Installs dependencies on Ubuntu.
 2. Opens a Sauce Labs Android emulator in `eu-central-1` through `maestro-runner`.
 3. Runs smoke-tagged onboarding, authentication, and driver journey flows.
-4. Uploads the `smoke-report` artifact.
+4. Uploads the `smoke-report` artifact and publishes JUnit on the Actions run.
+5. Continues the remaining suites if one suite fails, so authentication and driver reports still appear.
+
+Where to read results:
+
+- GitHub Actions → run summary and the **Smoke** check
+- Artifact **smoke-report** → `results/*/report.html` and `junit-report.xml`
+- Sauce Labs → Automated → Test Results → build `noahcares-smoke-<run-id>`
 
 Repository secrets: `SAUCE_USERNAME`, `SAUCE_ACCESS_KEY`, `DRIVER_EMAIL`, `DRIVER_PASSWORD`.
 Repository variable: `SAUCE_DATA_CENTER=eu-central-1`.
 
-The APK is stored in Sauce Labs App Storage as `noahcares.apk` (too large for this GitHub repo without LFS). Upload a new build with:
+The APK is stored in Sauce Labs App Storage as `noahcares.apk` (too large for this GitHub repo without LFS). If onboarding never shows after `clearState`, re-upload the current build:
 
 ```powershell
 curl.exe -u "$env:SAUCE_USERNAME:$env:SAUCE_ACCESS_KEY" `

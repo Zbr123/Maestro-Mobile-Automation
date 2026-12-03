@@ -7,12 +7,19 @@
   "appium:appPackage": "com.noahcares",
   "appium:appActivity": "com.noahcares.MainActivity",
   "appium:appWaitActivity": "*",
+  "appium:appWaitDuration": 90000,
   "appium:autoGrantPermissions": true,
+  "appium:noReset": false,
+  "appium:fullReset": false,
+  "appium:newCommandTimeout": 300,
+  "appium:adbExecTimeout": 120000,
+  "appium:androidInstallTimeout": 180000,
   "appium:locationServicesEnabled": true,
   "appium:locationServicesAuthorized": true,
   "sauce:options": {
     "build": "noahcares-smoke",
     "name": "Noah Cares smoke",
-    "appiumVersion": "2.11.0"
+    "appiumVersion": "2.11.0",
+    "deviceOrientation": "portrait"
   }
 }

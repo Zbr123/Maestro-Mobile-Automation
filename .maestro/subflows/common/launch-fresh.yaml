@@ -1,0 +1,26 @@
+appId: com.noahcares
+---
+# Cold start for onboarding and logged-out flows.
+# Sauce Labs emulators need a longer first paint than the local Medium_Phone AVD.
+- launchApp:
+    clearState: true
+    stopApp: true
+    permissions:
+      android.permission.POST_NOTIFICATIONS: allow
+      android.permission.ACCESS_COARSE_LOCATION: allow
+      android.permission.ACCESS_FINE_LOCATION: allow
+      android.permission.ACCESS_BACKGROUND_LOCATION: allow
+- takeScreenshot: after-launch
+- runFlow: ../permissions/dismiss-system-prompts.yaml
+- runFlow:
+    when:
+      notVisible: "SKIP"
+    commands:
+      - runFlow:
+          when:
+            notVisible: "Enter email address"
+          commands:
+            - extendedWaitUntil:
+                visible: "SKIP"
+                timeout: 90000
+- runFlow: ../permissions/dismiss-system-prompts.yaml

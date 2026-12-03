@@ -4,22 +4,16 @@ tags:
   - regression
   - onboarding
 ---
-- launchApp:
-    clearState: true
-    permissions:
-      android.permission.POST_NOTIFICATIONS: allow
-      android.permission.ACCESS_COARSE_LOCATION: allow
-      android.permission.ACCESS_FINE_LOCATION: allow
-      android.permission.ACCESS_BACKGROUND_LOCATION: allow
+- runFlow: ../../subflows/common/launch-fresh.yaml
 - extendedWaitUntil:
-    visible: "Welcome to Noah Cares"
+    visible: "SKIP"
     timeout: 30000
-- assertVisible: "SKIP"
+- assertVisible: "Welcome to Noah Cares"
 - tapOn: "SKIP"
 - runFlow: ../../subflows/permissions/dismiss-system-prompts.yaml
 - extendedWaitUntil:
     visible: "Enter email address"
-    timeout: 20000
+    timeout: 30000
 - assertNotVisible: "Welcome to Noah Cares"
 - assertVisible: "Forgot Password?"
 - takeScreenshot: onboarding-skipped
