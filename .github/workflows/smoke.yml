@@ -9,147 +9,76 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+      SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+      SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
+      DRIVER_EMAIL: ${{ secrets.DRIVER_EMAIL }}
+      DRIVER_PASSWORD: ${{ secrets.DRIVER_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Mask Sauce credentials
+      - name: Install and run smoke
         run: |
-          echo "::add-mask::${{ secrets.SAUCE_ACCESS_KEY }}"
-          echo "::add-mask::${{ secrets.SAUCE_USERNAME }}"
-          echo "::add-mask::${{ secrets.DRIVER_EMAIL }}"
-          echo "::add-mask::${{ secrets.DRIVER_PASSWORD }}"
+          set -e
+          echo "::add-mask::$SAUCE_ACCESS_KEY"
+          echo "::add-mask::$SAUCE_USERNAME"
+          echo "::add-mask::$DRIVER_EMAIL"
+          echo "::add-mask::$DRIVER_PASSWORD"
 
-      - name: Install dependencies
-        run: npm ci
+          for key in SAUCE_USERNAME SAUCE_ACCESS_KEY DRIVER_EMAIL DRIVER_PASSWORD; do
+            if [ -z "${!key}" ]; then
+              echo "Missing secret: $key"
+              exit 1
+            fi
+          done
 
-      - name: Require Sauce credentials
-        env:
-          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
-          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
-          DRIVER_EMAIL: ${{ secrets.DRIVER_EMAIL }}
-          DRIVER_PASSWORD: ${{ secrets.DRIVER_PASSWORD }}
-        run: |
-          if [ -z "$SAUCE_USERNAME" ] || [ -z "$SAUCE_ACCESS_KEY" ]; then
-            echo "Add SAUCE_USERNAME and SAUCE_ACCESS_KEY in GitHub repository secrets."
-            exit 1
-          fi
-          if [ -z "$DRIVER_EMAIL" ] || [ -z "$DRIVER_PASSWORD" ]; then
-            echo "Add DRIVER_EMAIL and DRIVER_PASSWORD in GitHub repository secrets."
-            exit 1
-          fi
-
-      - name: Upload the app when the APK is in the checkout
-        env:
-          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
-          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
-          SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
-        run: |
+          npm ci
           region="${SAUCE_DATA_CENTER:-eu-central-1}"
-          shopt -s nullglob
-          files=(apk/*.apk)
-          if [ "${#files[@]}" -eq 0 ]; then
-            echo "No APK in the checkout. Using noahcares.apk already stored in Sauce Labs ($region)."
-            exit 0
-          fi
-          if [ "${#files[@]}" -ne 1 ]; then
-            echo "The apk folder has more than one APK."
-            exit 1
-          fi
-          if head -n 1 "${files[0]}" | grep -q "git-lfs.github.com"; then
-            echo "The checkout has a Git LFS pointer instead of the APK."
-            exit 1
-          fi
-          curl -f -u "$SAUCE_USERNAME:$SAUCE_ACCESS_KEY" \
-            --request POST "https://api.${region}.saucelabs.com/v1/storage/upload" \
-            --form "payload=@${files[0]}" \
-            --form "name=noahcares.apk"
-
-      - name: Run smoke flows
-        env:
-          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
-          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
-          SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
-          DRIVER_EMAIL: ${{ secrets.DRIVER_EMAIL }}
-          DRIVER_PASSWORD: ${{ secrets.DRIVER_PASSWORD }}
-        run: |
-          region="${SAUCE_DATA_CENTER:-eu-central-1}"
-          jq --arg build "noahcares-smoke-${{ github.run_id }}" '.["sauce:options"].build = $build' \
-            config/sauce/android-emulator.json > "$RUNNER_TEMP/sauce-caps.json"
           hub="https://${SAUCE_USERNAME}:${SAUCE_ACCESS_KEY}@ondemand.${region}.saucelabs.com/wd/hub"
-          run_smoke() {
+          jq --arg build "noahcares-smoke-${GITHUB_RUN_ID}" '.["sauce:options"].build = $build' \
+            config/sauce/android-emulator.json > "$RUNNER_TEMP/sauce-caps.json"
+
+          run_flows() {
+            local out="$1"
+            shift
             npx maestro-runner \
               --driver appium \
               --appium-url "$hub" \
               --caps "$RUNNER_TEMP/sauce-caps.json" \
               test \
-              --include-tags smoke \
-              --exclude-tags needs-account \
-              --exclude-tags needs-network \
               --parallel 1 \
               --flatten \
-              --output "$1" \
-              -e SAMPLE_EMAIL=qa.driver@example.com \
-              -e SAMPLE_PASSWORD=Visibility123 \
-              "$2"
+              --output "$out" \
+              "$@"
           }
-          run_smoke results/smoke-onboarding .maestro/flows/onboarding
-          run_smoke results/smoke-authentication .maestro/flows/authentication
-          npx maestro-runner \
-            --driver appium \
-            --appium-url "$hub" \
-            --caps "$RUNNER_TEMP/sauce-caps.json" \
-            test \
-            --parallel 1 \
-            --flatten \
-            --output results/smoke-driver \
+
+          run_flows results/onboarding \
+            --include-tags smoke \
+            -e SAMPLE_EMAIL=qa.driver@example.com \
+            -e SAMPLE_PASSWORD=Visibility123 \
+            .maestro/flows/onboarding
+
+          run_flows results/authentication \
+            --include-tags smoke \
+            --exclude-tags needs-account \
+            --exclude-tags needs-network \
+            -e SAMPLE_EMAIL=qa.driver@example.com \
+            -e SAMPLE_PASSWORD=Visibility123 \
+            .maestro/flows/authentication
+
+          run_flows results/driver \
+            --include-tags smoke \
             -e DRIVER_EMAIL \
             -e DRIVER_PASSWORD \
-            .maestro/flows/authentication/driver-login.yaml
+            .maestro/flows/driver
 
-      - name: Redact Sauce credentials from reports
-        if: always()
-        env:
-          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
-          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
-          DRIVER_EMAIL: ${{ secrets.DRIVER_EMAIL }}
-          DRIVER_PASSWORD: ${{ secrets.DRIVER_PASSWORD }}
-        run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          replacements = {
-              "SAUCE_ACCESS_KEY": "[REDACTED_SAUCE_ACCESS_KEY]",
-              "SAUCE_USERNAME": "[REDACTED_SAUCE_USERNAME]",
-              "DRIVER_PASSWORD": "[REDACTED_DRIVER_PASSWORD]",
-              "DRIVER_EMAIL": "[REDACTED_DRIVER_EMAIL]",
-          }
-          root = Path("results")
-          if not root.exists():
-              raise SystemExit(0)
-          for path in root.rglob("*"):
-              if not path.is_file():
-                  continue
-              try:
-                  text = path.read_text(encoding="utf-8")
-              except UnicodeDecodeError:
-                  continue
-              updated = text
-              for name, label in replacements.items():
-                  value = os.environ.get(name, "")
-                  if value:
-                      updated = updated.replace(value, label)
-              if updated != text:
-                  path.write_text(updated, encoding="utf-8")
-          PY
-
-      - name: Upload smoke report
+      - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
         with:

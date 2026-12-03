@@ -1,0 +1,21 @@
+appId: com.noahcares
+name: Driver history shows earnings and previous rides
+tags:
+  - smoke
+  - regression
+  - journey
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/driver/login-as-driver.yaml
+- tapOn:
+    point: "37%,96%"
+- extendedWaitUntil:
+    visible: "History"
+    timeout: 15000
+- assertVisible: "Earnings"
+- assertVisible: "Previous Rides"
+- assertVisible: "Today.*"
+- assertVisible: "This Week"
+- assertVisible: "This Month"
+- assertVisible: "Total"

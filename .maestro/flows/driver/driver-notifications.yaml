@@ -1,0 +1,26 @@
+appId: com.noahcares
+name: Driver notifications list ride and approval alerts
+tags:
+  - regression
+  - journey
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/driver/login-as-driver.yaml
+- tapOn:
+    point: "85%,5%"
+- extendedWaitUntil:
+    visible: "Notifications"
+    timeout: 15000
+- assertVisible: "Mark all as read"
+- assertVisible: "Driver Profile Approved"
+- assertVisible: "New Ride Request"
+- pressKey: back
+- runFlow:
+    when:
+      visible: "Exit App"
+    commands:
+      - tapOn: "CANCEL"
+- extendedWaitUntil:
+    visible: "My today.*earning"
+    timeout: 15000

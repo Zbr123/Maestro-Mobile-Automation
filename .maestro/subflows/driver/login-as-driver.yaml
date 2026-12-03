@@ -1,0 +1,32 @@
+appId: com.noahcares
+---
+- runFlow: ../common/launch-logged-out.yaml
+- tapOn: "Enter email address"
+- inputText: ${DRIVER_EMAIL}
+- tapOn: "Enter password"
+- inputText: ${DRIVER_PASSWORD}
+- hideKeyboard
+- runFlow: ../authentication/accept-terms.yaml
+- tapOn:
+    text: "Login"
+    below: "Forgot Password?"
+- extendedWaitUntil:
+    visible: "My today.*earning"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "App requires location permission"
+    commands:
+      - tapOn: "YES"
+      - extendedWaitUntil:
+          visible: "Permissions"
+          timeout: 15000
+      - pressKey: back
+- runFlow:
+    when:
+      visible: "Exit App"
+    commands:
+      - tapOn: "CANCEL"
+- extendedWaitUntil:
+    visible: "My today.*earning"
+    timeout: 20000

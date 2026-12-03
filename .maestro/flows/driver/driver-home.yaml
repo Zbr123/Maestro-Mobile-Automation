@@ -1,0 +1,13 @@
+appId: com.noahcares
+name: Driver home shows today's earnings
+tags:
+  - smoke
+  - regression
+  - journey
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/driver/login-as-driver.yaml
+- assertVisible: "Home"
+- assertVisible: "My today.*earning"
+- assertVisible: ".*\\$0.*"

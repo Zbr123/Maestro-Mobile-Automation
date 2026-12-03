@@ -8,6 +8,8 @@
   "appium:appActivity": "com.noahcares.MainActivity",
   "appium:appWaitActivity": "*",
   "appium:autoGrantPermissions": true,
+  "appium:locationServicesEnabled": true,
+  "appium:locationServicesAuthorized": true,
   "sauce:options": {
     "build": "noahcares-smoke",
     "name": "Noah Cares smoke",

@@ -1,0 +1,16 @@
+appId: com.noahcares
+name: Driver schedule opens the calendar
+tags:
+  - smoke
+  - regression
+  - journey
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/driver/login-as-driver.yaml
+- tapOn:
+    point: "62%,96%"
+- extendedWaitUntil:
+    visible: "Calendar"
+    timeout: 15000
+- assertVisible: ".*202.*"

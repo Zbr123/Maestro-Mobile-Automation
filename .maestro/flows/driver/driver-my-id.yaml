@@ -1,0 +1,16 @@
+appId: com.noahcares
+name: Driver My ID shows the QR screen
+tags:
+  - smoke
+  - regression
+  - journey
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/driver/login-as-driver.yaml
+- tapOn:
+    point: "87%,96%"
+- extendedWaitUntil:
+    visible: "My ID"
+    timeout: 15000
+- assertVisible: "My ID"

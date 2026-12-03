@@ -11,6 +11,7 @@
     "test:onboarding": "node scripts/execution/run-suite.js onboarding",
     "test:authentication": "node scripts/execution/run-suite.js authentication",
     "test:driver": "node scripts/execution/run-suite.js driver",
+    "test:journey": "node scripts/execution/run-suite.js journey",
     "test:flow": "node scripts/execution/run-suite.js --flow"
   },
   "devDependencies": {

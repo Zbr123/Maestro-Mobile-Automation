@@ -3,6 +3,7 @@ apk/*.apk
 results/
 artifacts/
 reports/runs/
+reports/*.png
 node_modules/
 *.log
 .DS_Store

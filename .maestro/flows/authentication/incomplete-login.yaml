@@ -1,5 +1,5 @@
 appId: com.noahcares
-name: Email alone does not enable Login
+name: Incomplete login stays disabled
 tags:
   - regression
   - authentication
@@ -12,4 +12,10 @@ tags:
     text: "Login"
     enabled: false
     below: "Forgot Password?"
-- takeScreenshot: login-email-only
+- tapOn: "Enter password"
+- inputText: ${SAMPLE_PASSWORD}
+- hideKeyboard
+- assertVisible:
+    text: "Login"
+    enabled: false
+    below: "Forgot Password?"

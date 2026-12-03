@@ -17,9 +17,16 @@ suites:
     excludeTags:
       - needs-account
       - needs-network
+  journey:
+    includeTags:
+      - journey
+    requiresEnv:
+      - DRIVER_EMAIL
+      - DRIVER_PASSWORD
+    requiresNetwork: true
   driver:
     includeTags:
-      - needs-account
+      - journey
     requiresEnv:
       - DRIVER_EMAIL
       - DRIVER_PASSWORD

@@ -1,0 +1,30 @@
+appId: com.noahcares
+name: Driver logout returns to the login screen
+tags:
+  - smoke
+  - regression
+  - journey
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/driver/login-as-driver.yaml
+- tapOn:
+    point: "5%,5%"
+- extendedWaitUntil:
+    visible: "Logout"
+    timeout: 10000
+- assertVisible: "Account Settings"
+- assertVisible: "Payment"
+- assertVisible: "Training"
+- tapOn: "Logout"
+- extendedWaitUntil:
+    visible: "Are you sure you want to Logout?"
+    timeout: 10000
+- tapOn:
+    text: "Logout"
+    below: "Are you sure you want to Logout?"
+- extendedWaitUntil:
+    visible: "Enter email address"
+    timeout: 20000
+- assertVisible: "Forgot Password?"
+- assertNotVisible: "My today.*earning"

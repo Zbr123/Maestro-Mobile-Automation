@@ -170,13 +170,26 @@ function main() {
   run(adb(), ['-s', device, 'shell', 'am', 'force-stop', 'io.appium.uiautomator2.server']);
   run(adb(), ['-s', device, 'shell', 'am', 'force-stop', 'io.appium.uiautomator2.server.test']);
 
-  const exclude = new Set(suite.name === 'driver' ? [] : (execution.defaultExcludeTags || []));
+  const signedIn = suite.name === 'driver' || suite.name === 'journey' || (suite.flow || '').includes(`${path.sep}driver${path.sep}`) || (suite.flow || '').includes('/driver/');
+  for (const permission of [
+    'android.permission.ACCESS_FINE_LOCATION',
+    'android.permission.ACCESS_COARSE_LOCATION',
+    'android.permission.ACCESS_BACKGROUND_LOCATION',
+    'android.permission.POST_NOTIFICATIONS',
+  ]) {
+    run(adb(), ['-s', device, 'shell', 'pm', 'grant', emulator.appId, permission]);
+  }
+  run(adb(), ['-s', device, 'shell', 'settings', 'put', 'secure', 'location_mode', '3']);
+  run(adb(), ['-s', device, 'shell', 'cmd', 'appops', 'set', emulator.appId, 'ACCESS_FINE_LOCATION', 'allow']);
+  run(adb(), ['-s', device, 'shell', 'cmd', 'appops', 'set', emulator.appId, 'ACCESS_COARSE_LOCATION', 'allow']);
+  run(adb(), ['-s', device, 'shell', 'cmd', 'appops', 'set', emulator.appId, 'ACCESS_BACKGROUND_LOCATION', 'allow']);
+  const exclude = new Set(signedIn ? [] : (execution.defaultExcludeTags || []));
   for (const tag of suite.excludeTags || []) exclude.add(tag);
 
   const target = suite.flow
     ? path.resolve(root, suite.flow)
-    : suite.name === 'driver'
-      ? path.join(root, '.maestro', 'flows', 'authentication', 'driver-login.yaml')
+    : signedIn
+      ? path.join(root, '.maestro', 'flows', 'driver')
       : path.join(root, '.maestro');
 
   const args = [
@@ -192,10 +205,10 @@ function main() {
   for (const key of secretKeys) {
     if (process.env[key]) args.push('--env', `${key}=${process.env[key]}`);
   }
-  if (suite.includeTags?.length && !suite.flow && suite.name !== 'driver') {
+  if (suite.includeTags?.length && !suite.flow) {
     args.push('--include-tags', suite.includeTags.join(','));
   }
-  if (exclude.size && suite.name !== 'driver') args.push('--exclude-tags', [...exclude].join(','));
+  if (exclude.size) args.push('--exclude-tags', [...exclude].join(','));
   args.push(target);
 
   const result = spawnSync('cmd.exe', args, {
