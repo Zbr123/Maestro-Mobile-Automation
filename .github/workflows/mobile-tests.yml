@@ -1,0 +1,172 @@
+name: Mobile Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite to run
+        required: true
+        default: smoke
+        type: choice
+        options:
+          - smoke
+          - regression
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  mobile-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SUITE: ${{ github.event.inputs.suite || 'smoke' }}
+      SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+      SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+      SAUCE_DATA_CENTER: ${{ vars.SAUCE_DATA_CENTER }}
+      DRIVER_EMAIL: ${{ secrets.DRIVER_EMAIL }}
+      DRIVER_PASSWORD: ${{ secrets.DRIVER_PASSWORD }}
+      CLIENT_EMAIL: ${{ secrets.CLIENT_EMAIL }}
+      CLIENT_PASSWORD: ${{ secrets.CLIENT_PASSWORD }}
+      SAMPLE_EMAIL: qa.driver@example.com
+      SAMPLE_PASSWORD: Visibility123
+      INVALID_EMAIL: not-an-email
+      UNKNOWN_EMAIL: bad.user@example.com
+      UNKNOWN_PASSWORD: WrongPass123
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install and run ${{ github.event.inputs.suite || 'smoke' }}
+        id: tests
+        run: |
+          set -euo pipefail
+
+          for key in SAUCE_ACCESS_KEY SAUCE_USERNAME DRIVER_EMAIL DRIVER_PASSWORD CLIENT_EMAIL CLIENT_PASSWORD; do
+            echo "::add-mask::${!key}"
+          done
+
+          for key in SAUCE_USERNAME SAUCE_ACCESS_KEY DRIVER_EMAIL DRIVER_PASSWORD CLIENT_EMAIL CLIENT_PASSWORD; do
+            if [ -z "${!key}" ]; then
+              echo "Missing secret: $key"
+              exit 1
+            fi
+          done
+
+          npm ci
+          mkdir -p results
+          region="${SAUCE_DATA_CENTER:-eu-central-1}"
+          build="noahcares-${SUITE}-${GITHUB_RUN_ID}"
+          jq --arg build "$build" --arg name "Noah Cares ${SUITE}" \
+            '.["sauce:options"].build = $build | .["sauce:options"].name = $name' \
+            config/sauce/android-emulator.json > "$RUNNER_TEMP/sauce-caps.json"
+
+          status=0
+          hub="https://${SAUCE_USERNAME}:${SAUCE_ACCESS_KEY}@ondemand.${region}.saucelabs.com/wd/hub"
+
+          run_flows() {
+            local out="$1"
+            shift
+            mkdir -p "$out"
+            set +e
+            npx maestro-runner \
+              --driver appium \
+              --appium-url "$hub" \
+              --caps "$RUNNER_TEMP/sauce-caps.json" \
+              test \
+              --parallel 1 \
+              --flatten \
+              --output "$out" \
+              -e SAMPLE_EMAIL \
+              -e SAMPLE_PASSWORD \
+              -e INVALID_EMAIL \
+              -e UNKNOWN_EMAIL \
+              -e UNKNOWN_PASSWORD \
+              "$@"
+            local code=$?
+            set -e
+            if [ "$code" -ne 0 ]; then
+              status=1
+            fi
+            return 0
+          }
+
+          echo "Running suite: ${SUITE}"
+
+          run_flows results/onboarding \
+            --include-tags "${SUITE}" \
+            .maestro/flows/onboarding
+
+          run_flows results/authentication \
+            --include-tags "${SUITE}" \
+            --exclude-tags needs-account \
+            --exclude-tags needs-network \
+            .maestro/flows/authentication
+
+          run_flows results/driver \
+            --include-tags "${SUITE}" \
+            -e DRIVER_EMAIL \
+            -e DRIVER_PASSWORD \
+            .maestro/flows/driver
+
+          run_flows results/client \
+            --include-tags "${SUITE}" \
+            -e CLIENT_EMAIL \
+            -e CLIENT_PASSWORD \
+            .maestro/flows/client
+
+          {
+            echo "## ${SUITE^} results"
+            echo
+            echo "| Area | Report |"
+            echo "|---|---|"
+            for area in onboarding authentication driver client; do
+              if [ -f "results/${area}/report.json" ]; then
+                summary=$(jq -r '"\(.summary.passed)/\(.summary.total) passed (\(.summary.failed) failed)"' "results/${area}/report.json")
+                echo "| ${area} | ${summary} |"
+              else
+                echo "| ${area} | no report |"
+              fi
+            done
+            echo
+            echo "Sauce Labs build: \`${build}\`"
+            echo "Data center: \`${region}\`"
+            echo
+            echo "Download the **${SUITE}-report** artifact for HTML, JUnit, screenshots, and hierarchies."
+            echo
+            echo "### Report files"
+            echo '```'
+            find results -type f \( -name 'report.html' -o -name 'junit*.xml' -o -name 'report.json' \) | sort
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "suite=${SUITE}" >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+      - name: Publish JUnit
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: ${{ steps.tests.outputs.suite || 'smoke' }}
+          path: results/**/junit*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.tests.outputs.suite || 'smoke' }}-report
+          path: |
+            results/**
+            !results/**/allure-results/**
+          if-no-files-found: warn

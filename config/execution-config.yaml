@@ -23,11 +23,24 @@ suites:
     requiresEnv:
       - DRIVER_EMAIL
       - DRIVER_PASSWORD
+      - CLIENT_EMAIL
+      - CLIENT_PASSWORD
     requiresNetwork: true
   driver:
     includeTags:
       - journey
+    excludeTags:
+      - client
     requiresEnv:
       - DRIVER_EMAIL
       - DRIVER_PASSWORD
     requiresNetwork: true
+  client:
+    includeTags:
+      - client
+    requiresEnv:
+      - CLIENT_EMAIL
+      - CLIENT_PASSWORD
+    requiresNetwork: true
+
+

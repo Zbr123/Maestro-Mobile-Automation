@@ -11,22 +11,19 @@ appId: com.noahcares
     text: "Login"
     below: "Forgot Password?"
 - extendedWaitUntil:
+    visible: "My today.*earning|App requires location permission|Location Accuracy|Turn on|For a better experience"
+    timeout: 90000
+- runFlow: ../permissions/dismiss-location-gates.yaml
+- extendedWaitUntil:
     visible: "My today.*earning"
     timeout: 60000
+- runFlow: ../permissions/dismiss-location-gates.yaml
 - runFlow:
     when:
       visible: "App requires location permission"
     commands:
-      - tapOn: "YES"
-      - extendedWaitUntil:
-          visible: "Permissions"
-          timeout: 15000
-      - pressKey: back
-- runFlow:
-    when:
-      visible: "Exit App"
-    commands:
-      - tapOn: "CANCEL"
+      - runFlow: ../permissions/dismiss-location-gates.yaml
 - extendedWaitUntil:
     visible: "My today.*earning"
     timeout: 20000
+

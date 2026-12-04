@@ -1,0 +1,25 @@
+appId: com.noahcares
+name: Client notifications open from the home header
+tags:
+  - regression
+  - journey
+  - client
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/client/login-as-client.yaml
+- tapOn:
+    point: "85%,5%"
+- extendedWaitUntil:
+    visible: "Notifications|Mark all as read|No notification"
+    timeout: 15000
+- assertVisible: "Notifications|Mark all as read"
+- pressKey: back
+- runFlow:
+    when:
+      visible: "Exit App"
+    commands:
+      - tapOn: "CANCEL"
+- extendedWaitUntil:
+    visible: "Home|Request a Ride|Schedule a Ride|My Rides"
+    timeout: 15000

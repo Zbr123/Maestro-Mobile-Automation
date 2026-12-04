@@ -10,9 +10,10 @@ Start the `Medium_Phone` emulator with the app installed, then:
 npm run doctor
 npm run test:smoke
 npm run test:regression
-npm run test:journey
 npm run test:driver
-npm run test:flow -- .maestro/flows/driver/driver-home.yaml
+npm run test:client
+npm run test:journey
+npm run test:flow -- .maestro/flows/client/client-home.yaml
 ```
 
 Logins live in `.env` (not committed):
@@ -20,6 +21,8 @@ Logins live in `.env` (not committed):
 ```
 DRIVER_EMAIL=
 DRIVER_PASSWORD=
+CLIENT_EMAIL=
+CLIENT_PASSWORD=
 SAUCE_USERNAME=
 SAUCE_ACCESS_KEY=
 SAUCE_DATA_CENTER=eu-central-1
@@ -34,24 +37,32 @@ Reports are written to `reports/runs/`.
 | Onboarding | Carousel and skip |
 | Authentication | Login screen, validation, incomplete form, invalid email/login, password visibility, forgot password, signup roles and field rules, exit, session restart |
 | Driver journeys | Home earnings, history, schedule calendar, My ID, notifications, logout |
+| Client journeys | Home booking entry, My Rides, schedule, My ID, notifications, logout |
 
 ## GitHub Actions + Sauce Labs
 
-`.github/workflows/smoke.yml` runs on push and pull request to `main` / `master`.
+Single workflow: `.github/workflows/mobile-tests.yml`
 
-1. Installs dependencies on Ubuntu.
-2. Opens a Sauce Labs Android emulator in `eu-central-1` through `maestro-runner`.
-3. Runs smoke-tagged onboarding, authentication, and driver journey flows.
-4. Uploads the `smoke-report` artifact and publishes JUnit on the Actions run.
-5. Continues the remaining suites if one suite fails, so authentication and driver reports still appear.
+- Push/PR → **smoke**
+- Manual run → choose **smoke** or **regression**
 
-Where to read results:
+Each run covers onboarding, authentication, driver, and client (secrets required), then publishes:
 
-- GitHub Actions → run summary and the **Smoke** check
-- Artifact **smoke-report** → `results/*/report.html` and `junit-report.xml`
-- Sauce Labs → Automated → Test Results → build `noahcares-smoke-<run-id>`
+- Job summary table (passed/failed per area)
+- JUnit check
+- Artifact `smoke-report` / `regression-report`
 
-Repository secrets: `SAUCE_USERNAME`, `SAUCE_ACCESS_KEY`, `DRIVER_EMAIL`, `DRIVER_PASSWORD`.
+Repository secrets:
+
+| Secret | Required for |
+|---|---|
+| `SAUCE_USERNAME` | Sauce Labs |
+| `SAUCE_ACCESS_KEY` | Sauce Labs |
+| `DRIVER_EMAIL` | Driver journeys |
+| `DRIVER_PASSWORD` | Driver journeys |
+| `CLIENT_EMAIL` | Client journeys |
+| `CLIENT_PASSWORD` | Client journeys |
+
 Repository variable: `SAUCE_DATA_CENTER=eu-central-1`.
 
 The APK is stored in Sauce Labs App Storage as `noahcares.apk` (too large for this GitHub repo without LFS). If onboarding never shows after `clearState`, re-upload the current build:
@@ -66,10 +77,10 @@ curl.exe -u "$env:SAUCE_USERNAME:$env:SAUCE_ACCESS_KEY" `
 ## Layout
 
 ```text
-.maestro/flows/onboarding|authentication|driver
+.maestro/flows/onboarding|authentication|driver|client
 .maestro/subflows/
 config/                  emulator, suites, Sauce caps, sample env
 scripts/execution/       local runner
-.github/workflows/       Sauce Labs smoke pipeline
+.github/workflows/       Mobile Tests (smoke | regression)
 apk/                     local APK only (gitignored)
 ```

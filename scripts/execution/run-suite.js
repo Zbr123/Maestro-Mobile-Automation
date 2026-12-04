@@ -170,7 +170,12 @@ function main() {
   run(adb(), ['-s', device, 'shell', 'am', 'force-stop', 'io.appium.uiautomator2.server']);
   run(adb(), ['-s', device, 'shell', 'am', 'force-stop', 'io.appium.uiautomator2.server.test']);
 
-  const signedIn = suite.name === 'driver' || suite.name === 'journey' || (suite.flow || '').includes(`${path.sep}driver${path.sep}`) || (suite.flow || '').includes('/driver/');
+  const flowPath = suite.flow || '';
+  const accountSuite = ['driver', 'client', 'journey'].includes(suite.name)
+    || flowPath.includes(`${path.sep}driver${path.sep}`)
+    || flowPath.includes('/driver/')
+    || flowPath.includes(`${path.sep}client${path.sep}`)
+    || flowPath.includes('/client/');
   for (const permission of [
     'android.permission.ACCESS_FINE_LOCATION',
     'android.permission.ACCESS_COARSE_LOCATION',
@@ -183,14 +188,13 @@ function main() {
   run(adb(), ['-s', device, 'shell', 'cmd', 'appops', 'set', emulator.appId, 'ACCESS_FINE_LOCATION', 'allow']);
   run(adb(), ['-s', device, 'shell', 'cmd', 'appops', 'set', emulator.appId, 'ACCESS_COARSE_LOCATION', 'allow']);
   run(adb(), ['-s', device, 'shell', 'cmd', 'appops', 'set', emulator.appId, 'ACCESS_BACKGROUND_LOCATION', 'allow']);
-  const exclude = new Set(signedIn ? [] : (execution.defaultExcludeTags || []));
+  const exclude = new Set(accountSuite ? [] : (execution.defaultExcludeTags || []));
   for (const tag of suite.excludeTags || []) exclude.add(tag);
 
-  const target = suite.flow
-    ? path.resolve(root, suite.flow)
-    : signedIn
-      ? path.join(root, '.maestro', 'flows', 'driver')
-      : path.join(root, '.maestro');
+  let target = path.join(root, '.maestro');
+  if (suite.flow) target = path.resolve(root, suite.flow);
+  else if (suite.name === 'driver') target = path.join(root, '.maestro', 'flows', 'driver');
+  else if (suite.name === 'client') target = path.join(root, '.maestro', 'flows', 'client');
 
   const args = [
     '/c', maestroCommand(), 'test',

@@ -1,0 +1,18 @@
+appId: com.noahcares
+name: Client schedule opens booking or calendar
+tags:
+  - smoke
+  - regression
+  - journey
+  - client
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/client/login-as-client.yaml
+- tapOn:
+    point: "62%,96%"
+- extendedWaitUntil:
+    visible: "Schedule|Calendar|Request a Ride|Drop off address|Pickup address|.*202.*"
+    timeout: 15000
+- assertVisible: "Schedule|Calendar|Request a Ride|Drop off address|Pickup address|.*202.*"
+- takeScreenshot: client-schedule

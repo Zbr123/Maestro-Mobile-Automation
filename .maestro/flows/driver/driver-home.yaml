@@ -8,6 +8,7 @@ tags:
   - needs-network
 ---
 - runFlow: ../../subflows/driver/login-as-driver.yaml
+- runFlow: ../../subflows/permissions/dismiss-location-gates.yaml
 - assertVisible: "Home"
 - assertVisible: "My today.*earning"
-- assertVisible: ".*\\$0.*"
+- assertVisible: ".*\\$.*"

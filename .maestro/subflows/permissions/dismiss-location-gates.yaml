@@ -1,0 +1,45 @@
+appId: com.noahcares
+---
+# Location / GPS overlays that sit on top of signed-in home screens.
+- repeat:
+    times: 4
+    commands:
+      - runFlow:
+          when:
+            visible: "App requires location permission"
+          commands:
+            - tapOn: "YES"
+            - extendedWaitUntil:
+                visible: "Permissions|Location Accuracy|Turn on|My today.*earning|Home|Request a Ride|Schedule a Ride"
+                timeout: 15000
+            - runFlow:
+                when:
+                  visible: "Permissions"
+                commands:
+                  - pressKey: back
+      - runFlow:
+          when:
+            visible: "Turn on"
+          commands:
+            - tapOn: "Turn on"
+      - runFlow:
+          when:
+            visible: "Location Accuracy"
+          commands:
+            - tapOn: "Turn on"
+      - runFlow:
+          when:
+            visible: "For a better experience"
+          commands:
+            - tapOn: "Turn on"
+      - runFlow:
+          when:
+            visible: "No thanks"
+          commands:
+            - tapOn: "No thanks"
+      - runFlow:
+          when:
+            visible: "Exit App"
+          commands:
+            - tapOn: "CANCEL"
+      - runFlow: dismiss-system-prompts.yaml

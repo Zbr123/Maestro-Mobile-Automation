@@ -1,0 +1,30 @@
+appId: com.noahcares
+---
+- runFlow: ../common/launch-logged-out.yaml
+- tapOn: "Enter email address"
+- eraseText
+- inputText: ${CLIENT_EMAIL}
+- tapOn: "Enter password"
+- eraseText
+- inputText: ${CLIENT_PASSWORD}
+- hideKeyboard
+- runFlow: ../authentication/accept-terms.yaml
+- tapOn:
+    text: "Login"
+    below: "Forgot Password?"
+- takeScreenshot: client-after-login-tap
+- extendedWaitUntil:
+    visible: "Unable to log in with provided credentials|Request a Ride|Schedule a Ride|You have no upcoming|upcoming booking|My Rides|Drop off address|Pickup address|On-going Ride|Today.*Trip|Request a ride with confidence|Home"
+    timeout: 90000
+- runFlow:
+    when:
+      visible: "Unable to log in with provided credentials"
+    commands:
+      - tapOn: "OK"
+      - takeScreenshot: client-login-rejected
+      - assertVisible: "CLIENT_CREDENTIALS_REJECTED_UPDATE_CLIENT_EMAIL_OR_PASSWORD"
+- runFlow: ../permissions/dismiss-location-gates.yaml
+- extendedWaitUntil:
+    visible: "Request a Ride|Schedule a Ride|You have no upcoming|upcoming booking|My Rides|Drop off address|Pickup address|On-going Ride|Today.*Trip|Request a ride with confidence|Home"
+    timeout: 60000
+- assertNotVisible: "My today.*earning"

@@ -1,0 +1,14 @@
+appId: com.noahcares
+name: Client home shows ride booking entry points
+tags:
+  - smoke
+  - regression
+  - journey
+  - client
+  - needs-account
+  - needs-network
+---
+- runFlow: ../../subflows/client/login-as-client.yaml
+- assertVisible: "Home"
+- assertVisible: "Request a Ride|Schedule a Ride|You have no upcoming|upcoming booking|Request a ride with confidence|My Rides|Today.*Trip|On-going Ride"
+- takeScreenshot: client-home
